@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conteggio Prodotti | Manuale Tecnico</title>
+
+  <style>
+    :root {
+      --bg: #050505;
+      --panel: #0d0d0d;
+      --card: #101010;
+      --text: #f5f5f5;
+      --muted: #9a9a9a;
+      --accent: #F9B233;
+      --accent-2: #ff8c00;
+      --border: rgba(249, 178, 51, 0.16);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(rgba(249, 178, 51, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(249, 178, 51, 0.025) 1px, transparent 1px),
+        radial-gradient(circle at top left, #1a1204 0, #090909 28%, #000000 100%);
+      background-size: 44px 44px, 44px 44px, auto;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      min-height: 100vh;
+    }
+
+    aside {
+      border-right: 1px solid var(--border);
+      background: rgba(5, 5, 5, 0.94);
+      backdrop-filter: blur(18px);
+      padding: 28px 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #050505;
+      box-shadow: 0 10px 30px rgba(249, 178, 51, 0.22);
+      letter-spacing: -0.05em;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      margin: 0;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .nav-title {
+      margin: 24px 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      border: 1px solid transparent;
+      color: var(--text);
+      text-decoration: none;
+      padding: 11px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      background: transparent;
+      transition: 0.18s ease;
+      font-size: 14px;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: rgba(249, 178, 51, 0.12);
+      border-color: rgba(249, 178, 51, 0.35);
+      color: #fff;
+    }
+
+    .nav-item small {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    main {
+      padding: 38px;
+      max-width: 1480px;
+      width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .search { flex: 1; }
+
+    .search input {
+      width: 100%;
+      background: rgba(12, 12, 12, 0.95);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 12px;
+      padding: 15px 20px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    .search input:focus {
+      border-color: rgba(249, 178, 51, 0.8);
+      box-shadow: 0 0 0 4px rgba(249, 178, 51, 0.12);
+    }
+
+    .version {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      background: rgba(10, 10, 10, 0.92);
+      border-radius: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(249, 178, 51, 0.12), rgba(255, 140, 0, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 42px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      right: -120px;
+      top: -140px;
+      background: radial-gradient(circle, rgba(249,178,51,0.18), transparent 68%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.02;
+      letter-spacing: -0.055em;
+    }
+
+    .hero p {
+      color: #d6d3cb;
+      font-size: 17px;
+      line-height: 1.65;
+      margin: 0 0 22px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .button {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      background: var(--accent);
+      color: #000;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .button.secondary {
+      background: rgba(20, 20, 20, 0.95);
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: rgba(14, 14, 14, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.22);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(249,178,51,0.75), transparent 55%);
+      opacity: 0.7;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      letter-spacing: -0.025em;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .span-4 { grid-column: span 4; }
+    .span-12 { grid-column: span 12; }
+
+    .section-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin: 34px 0 16px;
+      gap: 16px;
+    }
+
+    .section-title h2 {
+      font-size: 30px;
+      margin: 0;
+      letter-spacing: -0.04em;
+    }
+
+    .section-title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .chapter-grid,
+    .plant-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .chapter-card,
+    .plant-card {
+      cursor: pointer;
+      transition: 0.18s ease;
+      min-height: 150px;
+    }
+
+    .chapter-card:hover,
+    .plant-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(249, 178, 51, 0.5);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 0;
+    }
+
+    .tag,
+    .status {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag {
+      background: rgba(249, 178, 51, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(249, 178, 51, 0.28);
+    }
+
+    .status {
+      color: #bbf7d0;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+    }
+
+    .status.warning {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .viewer {
+      margin-top: 24px;
+      background: rgba(8, 8, 8, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 34px;
+      box-shadow: 0 14px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .viewer.empty { color: var(--muted); }
+
+    .viewer h1,
+    .viewer h2,
+    .viewer h3 { letter-spacing: -0.035em; }
+
+    .viewer h1 {
+      margin: 0 0 18px;
+      font-size: 38px;
+      line-height: 1.08;
+    }
+
+    .viewer h2 {
+      margin-top: 34px;
+      font-size: 26px;
+    }
+
+    .viewer h3 {
+      margin-top: 26px;
+      font-size: 20px;
+    }
+
+    .viewer p,
+    .viewer li {
+      color: #d6d3cb;
+      line-height: 1.75;
+      font-size: 15px;
+    }
+
+    .viewer strong { color: #fff; }
+    .viewer a { color: var(--accent); }
+
+    .viewer code {
+      background: rgba(249, 178, 51, 0.12);
+      border: 1px solid rgba(249, 178, 51, 0.25);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--accent);
+    }
+
+    .viewer pre {
+      overflow-x: auto;
+      background: #050505;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .viewer pre code {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      color: #f5f5f5;
+    }
+
+    .viewer table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      border: 1px solid var(--border);
+    }
+
+    .viewer th,
+    .viewer td {
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px;
+      text-align: left;
+      vertical-align: top;
+      color: #d6d3cb;
+    }
+
+    .viewer th {
+      color: var(--accent);
+      background: rgba(249, 178, 51, 0.08);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .viewer img {
+      max-width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin: 18px 0;
+      background: #fff;
+    }
+
+    .notice {
+      border: 1px solid var(--border);
+      background: rgba(249, 178, 51, 0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #d6d3cb;
+      margin-top: 14px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      aside { position: relative; height: auto; }
+      .nav-list { display: grid; grid-template-columns: repeat(2, 1fr); }
+      .span-4 { grid-column: span 12; }
+      .chapter-grid, .plant-grid { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; align-items: stretch; }
+      main { padding: 24px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="logo" id="productLogo">CP</div>
+        <div>
+          <h1 id="productName">Conteggio Prodotti</h1>
+          <span id="productSubtitle">Manuale tecnico</span>
+        </div>
+      </div>
+
+      <div class="nav-title">Navigazione</div>
+      <nav class="nav-list">
+        <a class="nav-item active" href="#home" data-section="home">Overview <small>00</small></a>
+        <a class="nav-item" href="#manuale" data-section="manuale">Manuale <small id="chapterCount">--</small></a>
+        <a class="nav-item" href="#impianti" data-section="impianti">Impianti <small id="plantCount">--</small></a>
+      </nav>
+
+      <div class="nav-title">Capitoli</div>
+      <nav class="nav-list" id="chapterNav">
+        <span class="nav-item">Caricamento...</span>
+      </nav>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="search">
+          <input id="searchInput" type="search" placeholder="Cerca nel manuale, nei capitoli o negli impianti..." />
+        </div>
+        <div class="version" id="productVersion">rev. --</div>
+      </div>
+
+      <section class="hero" id="home">
+        <div class="hero-content">
+          <div class="eyebrow">Manuale prodotto · GitHub Pages</div>
+          <h2 id="heroTitle">Caricamento manuale...</h2>
+          <p id="heroDescription">La shell UI sta caricando i dati del manuale dal file JSON.</p>
+          <div class="actions">
+            <a class="button" href="#manuale">Apri manuale</a>
+            <a class="button secondary" href="#impianti">Consulta impianti</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="card span-4">
+          <h3>Manuale dinamico</h3>
+          <p>I capitoli vengono caricati da file Markdown dichiarati nel file JSON del prodotto.</p>
+        </article>
+        <article class="card span-4">
+          <h3>Archivio impianti</h3>
+          <p>Gli impianti vengono caricati da file JSON separati, mantenendo il sito statico.</p>
+        </article>
+        <article class="card span-4">
+          <h3>GitHub Pages ready</h3>
+          <p>Nessun backend: HTML, CSS, JavaScript, JSON, Markdown e file allegati.</p>
+        </article>
+      </section>
+
+      <section id="manuale">
+        <div class="section-title">
+          <div>
+            <h2>Manuale prodotto</h2>
+            <p id="manualDescription">Capitoli caricati da data/manuali/conteggio-prodotti/index.json</p>
+          </div>
+        </div>
+
+        <div class="chapter-grid" id="chapterGrid"></div>
+        <article class="viewer empty" id="manualViewer">Seleziona un capitolo per visualizzare il contenuto.</article>
+      </section>
+
+      <section id="impianti">
+        <div class="section-title">
+          <div>
+            <h2>Impianti installati</h2>
+            <p>Archivio delle installazioni collegate al prodotto.</p>
+          </div>
+        </div>
+
+        <div class="plant-grid" id="plantGrid"></div>
+        <article class="viewer empty hidden" id="plantViewer"></article>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    const CONFIG = {
+      manualIndexPath: "data/manuali/conteggio-prodotti/index.json",
+      plantsIndexPath: "data/impianti/index.json"
+    };
+
+    const state = {
+      manual: null,
+      chapters: [],
+      plants: []
+    };
+
+    const getEl = selector => document.querySelector(selector);
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      bindStaticNavigation();
+      bindSearch();
+      await loadManual();
+      await loadPlants();
+    });
+
+    async function loadManual() {
+      try {
+        const manual = await fetchJson(CONFIG.manualIndexPath);
+        state.manual = manual;
+        state.chapters = manual.chapters || [];
+
+        renderProductHeader(manual);
+        renderChapterNav(state.chapters);
+        renderChapterGrid(state.chapters);
+      } catch (error) {
+        showManualError();
+      }
+    }
+
+    async function loadPlants() {
+      try {
+        const index = await fetchJson(CONFIG.plantsIndexPath);
+        const files = index.impianti || index.plants || [];
+        const basePath = CONFIG.plantsIndexPath.replace("index.json", "");
+
+        state.plants = await Promise.all(files.map(file => fetchJson(basePath + file)));
+        renderPlantGrid(state.plants);
+        getEl("#plantCount").textContent = String(state.plants.length).padStart(2, "0");
+      } catch (error) {
+        getEl("#plantGrid").innerHTML = `<article class="card span-12"><h3>Archivio impianti non disponibile</h3><p>Quando aggiungerai <code>${CONFIG.plantsIndexPath}</code>, gli impianti verranno caricati automaticamente.</p></article>`;
+        getEl("#plantCount").textContent = "00";
+      }
+    }
+
+    function renderProductHeader(manual) {
+      const product = manual.product || {};
+      const name = product.name || "Manuale tecnico";
+      const subtitle = product.subtitle || "Manuale prodotto";
+      const version = product.version || "0.1";
+      const description = product.description || "Documentazione tecnica caricata dinamicamente da file JSON e Markdown.";
+
+      document.title = `${name} | Manuale Tecnico`;
+      getEl("#productLogo").textContent = product.logo || getInitials(name);
+      getEl("#productName").textContent = name;
+      getEl("#productSubtitle").textContent = subtitle;
+      getEl("#productVersion").textContent = `${name} · rev. ${version}`;
+      getEl("#heroTitle").textContent = product.heroTitle || `${name}: documentazione tecnica, installazione e diagnostica.`;
+      getEl("#heroDescription").textContent = description;
+      getEl("#manualDescription").textContent = manual.description || "Seleziona un capitolo per consultare il contenuto del manuale.";
+      getEl("#chapterCount").textContent = String(state.chapters.length).padStart(2, "0");
+    }
+
+    function renderChapterNav(chapters) {
+      const nav = getEl("#chapterNav");
+      nav.innerHTML = chapters.map(chapter => `
+        <a class="nav-item" href="#manuale" data-chapter-id="${safe(chapter.id)}">
+          ${safe(chapter.shortTitle || chapter.title)}
+          <small>${safe(chapter.index || chapter.id)}</small>
+        </a>
+      `).join("");
+
+      nav.querySelectorAll("[data-chapter-id]").forEach(link => {
+        link.addEventListener("click", () => openChapter(link.dataset.chapterId));
+      });
+    }
+
+    function renderChapterGrid(chapters) {
+      const grid = getEl("#chapterGrid");
+      grid.innerHTML = chapters.map(chapter => `
+        <article class="card chapter-card" data-search-item data-chapter-id="${safe(chapter.id)}">
+          <h3>${safe(chapter.index || chapter.id)} · ${safe(chapter.title)}</h3>
+          <p>${safe(chapter.description || "")}</p>
+          <div class="tag-row"><span class="tag">${safe(chapter.tag || "Manuale")}</span></div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll("[data-chapter-id]").forEach(card => {
+        card.addEventListener("click", () => openChapter(card.dataset.chapterId));
+      });
+    }
+
+    async function openChapter(chapterId) {
+      const chapter = state.chapters.find(item => item.id === chapterId);
+      if (!chapter) return;
+
+      const viewer = getEl("#manualViewer");
+      viewer.classList.remove("empty");
+      viewer.innerHTML = `<p>Caricamento capitolo...</p>`;
+
+      try {
+        const basePath = CONFIG.manualIndexPath.replace("index.json", "");
+        const markdown = await fetchText(basePath + chapter.file);
+        viewer.innerHTML = marked.parse(markdown);
+        viewer.querySelectorAll("img").forEach(img => {
+          const src = img.getAttribute("src") || "";
+          if (!src.startsWith("http") && !src.startsWith("/")) img.src = basePath + src;
+        });
+        setActiveChapter(chapterId);
+        viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (error) {
+        viewer.innerHTML = `
+          <h1>${safe(chapter.title)}</h1>
+          <div class="notice">
+            Impossibile caricare il file <code>${safe(chapter.file)}</code>.<br>
+            Verifica che il file esista nella cartella <code>${CONFIG.manualIndexPath.replace("index.json", "")}</code>.
+          </div>
+        `;
+      }
+    }
+
+    function setActiveChapter(chapterId) {
+      document.querySelectorAll("[data-chapter-id]").forEach(el => {
+        el.classList.toggle("active", el.dataset.chapterId === chapterId);
+      });
+    }
+
+    function renderPlantGrid(plants) {
+      const grid = getEl("#plantGrid");
+      if (!plants.length) {
+        grid.innerHTML = `<article class="card span-12"><h3>Nessun impianto</h3><p>Aggiungi i file JSON in <code>data/impianti/</code>.</p></article>`;
+        return;
+      }
+
+      grid.innerHTML = plants.map(plant => `
+        <article class="card plant-card" data-search-item data-plant-id="${safe(plant.id)}">
+          <h3>${safe(plant.nome || plant.name || "Impianto")}</h3>
+          <p>${safe(plant.descrizione || plant.description || "")}</p>
+          <div class="tag-row">
+            <span class="status ${plant.stato === "In modifica" ? "warning" : ""}">● ${safe(plant.stato || plant.status || "Attivo")}</span>
+            ${(plant.tags || []).slice(0, 3).map(tag => `<span class="tag">${safe(tag)}</span>`).join("")}
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll("[data-plant-id]").forEach(card => {
+        card.addEventListener("click", () => openPlant(card.dataset.plantId));
+      });
+    }
+
+    function openPlant(plantId) {
+      const plant = state.plants.find(item => item.id === plantId);
+      if (!plant) return;
+
+      const viewer = getEl("#plantViewer");
+      viewer.classList.remove("empty", "hidden");
+      viewer.innerHTML = `
+        <h1>${safe(plant.nome || plant.name || "Impianto")}</h1>
+        <p>${safe(plant.descrizione || plant.description || "")}</p>
+        <table><tbody>
+          ${makeRow("Cliente", plant.cliente)}
+          ${makeRow("Luogo", plant.luogo)}
+          ${makeRow("Stato", plant.stato || plant.status)}
+          ${makeRow("PLC", plant.plc?.modello || plant.plc)}
+          ${makeRow("HMI", plant.hmi?.modello || plant.hmi)}
+          ${makeRow("Rete", plant.rete?.tipo || plant.rete)}
+          ${makeRow("Ultima modifica", plant.ultima_modifica || plant.lastUpdate)}
+        </tbody></table>
+      `;
+      viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function bindStaticNavigation() {
+      document.querySelectorAll("[data-section]").forEach(link => {
+        link.addEventListener("click", () => {
+          document.querySelectorAll("[data-section]").forEach(item => item.classList.remove("active"));
+          link.classList.add("active");
+        });
+      });
+    }
+
+    function bindSearch() {
+      getEl("#searchInput").addEventListener("input", event => {
+        const query = event.target.value.trim().toLowerCase();
+        document.querySelectorAll("[data-search-item]").forEach(item => {
+          const text = item.textContent.toLowerCase();
+          item.classList.toggle("hidden", query && !text.includes(query));
+        });
+      });
+    }
+
+    async function fetchJson(path) {
+      const response = await fetch(path, { cache: "no-store" });
+      if (!response.ok) throw new Error(path);
+      return response.json();
+    }
+
+    async function fetchText(path) {
+      const response = await fetch(path, { cache: "no-store" });
+      if (!response.ok) throw new Error(path);
+      return response.text();
+    }
+
+    function showManualError() {
+      getEl("#heroTitle").textContent = "Manuale non trovato";
+      getEl("#heroDescription").textContent = `Crea il file ${CONFIG.manualIndexPath} per avviare il caricamento dinamico dei capitoli.`;
+      getEl("#chapterNav").innerHTML = `<span class="nav-item">Nessun capitolo</span>`;
+      getEl("#chapterGrid").innerHTML = `
+        <article class="card span-12">
+          <h3>File indice manuale mancante</h3>
+          <p>La shell UI è pronta. Aggiungi <code>${CONFIG.manualIndexPath}</code> e i capitoli Markdown indicati nel JSON.</p>
+        </article>
+      `;
+    }
+
+    function makeRow(label, value) {
+      if (!value) return "";
+      return `<tr><th>${safe(label)}</th><td>${safe(String(value))}</td></tr>`;
+    }
+
+    function getInitials(text) {
+      return text.split(" ").filter(Boolean).slice(0, 2).map(word => word[0]).join("").toUpperCase();
+    }
+
+    function safe(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+  </script>
+</body>
+</html>
